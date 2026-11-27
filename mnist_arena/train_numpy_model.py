@@ -1,17 +1,12 @@
-"""
-Trains a simple NumPy CNN on MNIST and saves weights to numpy.pkl.
-Run once to generate the model file: python train_numpy_model.py
-"""
+
 import pickle
 import numpy as np
 import tensorflow as tf   # only used to download MNIST
 
-# ── Load MNIST ─────────────────────────────────────────────────────────────────
 (x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
 x_train = x_train.astype(np.float32) / 255.0  # (60000,28,28)
 x_test  = x_test.astype(np.float32)  / 255.0
 
-# ── Helper functions ───────────────────────────────────────────────────────────
 def relu(x): return np.maximum(0, x)
 def relu_grad(x): return (x > 0).astype(np.float32)
 def softmax(x):
@@ -22,8 +17,6 @@ def cross_entropy(probs, y):
     n = len(y)
     return -np.log(probs[np.arange(n), y] + 1e-9).mean()
 
-# ── Simple 2-layer fully-connected model (no conv, keeps it fast) ─────────────
-# Architecture: 784 → 128 → 64 → 10
 np.random.seed(42)
 def he(a, b): return np.random.randn(a, b).astype(np.float32) * np.sqrt(2/a)
 
@@ -31,10 +24,6 @@ W1 = he(784, 128); b1 = np.zeros(128, dtype=np.float32)
 W2 = he(128,  64); b2 = np.zeros( 64, dtype=np.float32)
 W3 = he( 64,  10); b3 = np.zeros( 10, dtype=np.float32)
 
-# Map these to the keys backend.py uses for a 2-conv network.
-# Here we store them under fc* keys so the backend can be adapted,
-# or you can keep this pure-FC model and adjust backend.py accordingly.
-# For simplicity, we package a pure FC model and patch backend.py to use it.
 
 LR = 0.01
 EPOCHS = 5
@@ -83,7 +72,7 @@ for epoch in range(EPOCHS):
 
 # Save
 params = {"W1": W1, "b1": b1, "W2": W2, "b2": b2, "W3": W3, "b3": b3,
-          "type": "fc"}   # "type" tells backend which forward pass to use
+          "type": "fc"}  
 with open("numpy.pkl", "wb") as f:
     pickle.dump(params, f)
 print("Saved numpy.pkl")
