@@ -10,21 +10,19 @@ from PIL import Image
 BACKEND = "http://localhost:8000"
 
 st.set_page_config(page_title="MNIST Model Arena", layout="centered")
-st.title("🔢 MNIST Model Arena")
+st.title(" MNIST Model Arena")
 st.caption("Compare a NumPy CNN vs a Keras LeNet-5 on handwritten digit images.")
 
-# ── Sidebar: health check ────────────────────────────────────────────────────
 with st.sidebar:
     st.header("Backend status")
     try:
         h = requests.get(f"{BACKEND}/health", timeout=3).json()
-        st.success("Backend online ✅")
+        st.success("Backend online ")
         st.write(f"Keras loaded: {h.get('keras_loaded')}")
         st.write(f"NumPy loaded: {h.get('numpy_loaded')}")
     except Exception:
-        st.error("Backend offline ❌  —  start backend.py first.")
+        st.error("Backend offline   —  start backend.py first.")
 
-# ── Image upload ─────────────────────────────────────────────────────────────
 st.subheader("Upload a handwritten digit image")
 uploaded = st.file_uploader("PNG / JPG / BMP", type=["png", "jpg", "jpeg", "bmp"])
 
@@ -32,7 +30,7 @@ if uploaded:
     img = Image.open(uploaded)
     st.image(img, caption="Uploaded image", width=200)
 
-    if st.button("🚀 Compare models"):
+    if st.button(" Compare models"):
         with st.spinner("Running inference…"):
             uploaded.seek(0)
             try:
@@ -53,7 +51,6 @@ if uploaded:
         numpy_res = data.get("numpy", {})
         keras_res = data.get("keras", {})
 
-        # ── Result cards ─────────────────────────────────────────────────────
         st.subheader("Results")
         col1, col2 = st.columns(2)
 
@@ -73,16 +70,14 @@ if uploaded:
                 st.metric("Predicted digit", keras_res["prediction"])
                 st.metric("Confidence", f"{keras_res['confidence']*100:.1f}%")
 
-        # ── Agreement indicator ───────────────────────────────────────────────
         np_pred = numpy_res.get("prediction")
         k_pred  = keras_res.get("prediction")
         if np_pred is not None and k_pred is not None:
             if np_pred == k_pred:
-                st.success(f"✅ Both models agree — digit **{np_pred}**")
+                st.success(f" Both models agree — digit **{np_pred}**")
             else:
-                st.warning(f"⚠️ Models disagree: NumPy says **{np_pred}**, Keras says **{k_pred}**")
+                st.warning(f" Models disagree: NumPy says **{np_pred}**, Keras says **{k_pred}**")
 
-        # ── Probability chart ─────────────────────────────────────────────────
         np_probs = numpy_res.get("probabilities")
         k_probs  = keras_res.get("probabilities")
         if np_probs or k_probs:
@@ -103,7 +98,6 @@ if uploaded:
             ax.legend()
             st.pyplot(fig)
 
-# ── Overall accuracy ──────────────────────────────────────────────────────────
 st.divider()
 st.subheader("Overall test-set accuracy")
 st.caption("Evaluates both models on the full MNIST test set (10 000 images). Takes ~1 min.")
