@@ -1,13 +1,9 @@
-"""
-Trains a LeNet-5 Keras model on MNIST and saves it to cnn.keras.
-Run once: python train_keras_model.py
-"""
+
 import numpy as np
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
 
-# ── Data ───────────────────────────────────────────────────────────────────────
 (x_train, y_train), (x_test, y_test) = keras.datasets.mnist.load_data()
 # Pad 28×28 → 32×32 for LeNet-5
 x_train = np.pad(x_train, ((0,0),(2,2),(2,2)), 'constant').astype(np.float32) / 255.0
@@ -15,7 +11,6 @@ x_test  = np.pad(x_test,  ((0,0),(2,2),(2,2)), 'constant').astype(np.float32) / 
 x_train = x_train[..., np.newaxis]  # (60000,32,32,1)
 x_test  = x_test[..., np.newaxis]
 
-# ── LeNet-5 ────────────────────────────────────────────────────────────────────
 model = keras.Sequential([
     layers.Conv2D(6,  5, activation="tanh", input_shape=(32,32,1)),
     layers.AveragePooling2D(2),
